@@ -1,0 +1,1 @@
+"""MacCluster AI coordinator package."""
