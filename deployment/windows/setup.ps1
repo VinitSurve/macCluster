@@ -11,7 +11,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Write-Host "=== MacCluster AI — Windows Worker Setup ===" -ForegroundColor Cyan
+Write-Host "=== MacCluster AI - Windows Worker Setup ===" -ForegroundColor Cyan
 Write-Host "OS: $([Environment]::OSVersion.VersionString)"
 Write-Host "Repo: $RepoRoot"
 
@@ -26,7 +26,9 @@ try {
         } else {
             Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
         }
-        $env:PATH = "$env:USERPROFILE\.local\bin;$env:PATH"
+        $machinePath = [Environment]::GetEnvironmentVariable("PATH", "Machine")
+        $userPath = [Environment]::GetEnvironmentVariable("PATH", "User")
+        $env:PATH = "$env:USERPROFILE\.local\bin;$env:LOCALAPPDATA\Microsoft\WinGet\Links;$userPath;$machinePath"
     }
 
     Write-Host "Ensuring Python 3.13 environment and syncing dependencies..." -ForegroundColor Cyan
