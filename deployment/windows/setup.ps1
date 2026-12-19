@@ -7,10 +7,13 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+    [string]$RepoRoot = ""
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+    $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 Write-Host "=== MacCluster AI - Windows Worker Setup ===" -ForegroundColor Cyan
 Write-Host "OS: $([Environment]::OSVersion.VersionString)"
 Write-Host "Repo: $RepoRoot"

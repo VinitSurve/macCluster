@@ -9,10 +9,13 @@ param(
     [string]$CaCert = "",
     [int]$MaxConcurrent = 2,
     [switch]$Background,
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+    [string]$RepoRoot = ""
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+    $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 $logDir = Join-Path $DataDir "logs"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $logFile = Join-Path $logDir "worker.log"
@@ -28,8 +31,12 @@ if ($CoordinatorUrl) { $argsList += @("--coordinator-url", $CoordinatorUrl.TrimE
 if ($CaCert) { $argsList += @("--ca-cert", $CaCert) }
 $argsList += "run"
 
+$venvExe = Join-Path $RepoRoot ".venv\Scripts\maccluster-worker.exe"
+$workerExe = if (Test-Path $venvExe) { $venvExe } else { "uv" }
+$workerArgs = if (Test-Path $venvExe) { $argsList | Select-Object -Skip 2 } else { $argsList }
+
 if ($Background) {
-    $proc = Start-Process -FilePath "uv" -ArgumentList $argsList -WorkingDirectory $RepoRoot `
+    $proc = Start-Process -FilePath $workerExe -ArgumentList $workerArgs -WorkingDirectory $RepoRoot `
         -RedirectStandardOutput $logFile -RedirectStandardError $errFile `
         -WindowStyle Hidden -PassThru
     Set-Content -Path $pidFile -Value $proc.Id
@@ -38,7 +45,7 @@ if ($Background) {
 else {
     Push-Location $RepoRoot
     try {
-        & uv @argsList
+        & $workerExe @workerArgs
     }
     finally {
         Pop-Location

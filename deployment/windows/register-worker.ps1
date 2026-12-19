@@ -12,10 +12,13 @@ param(
     [string]$DataDir = (Join-Path $env:USERPROFILE ".maccluster\worker"),
     [string]$CaCert = "",
     [int]$MaxConcurrent = 2,
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+    [string]$RepoRoot = ""
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+    $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 
 if ([string]::IsNullOrWhiteSpace($EnrollmentToken)) {
     $sec = Read-Host -Prompt "Enter MacCluster enrollment token" -AsSecureString
@@ -43,7 +46,13 @@ $argsList += "enroll"
 Push-Location $RepoRoot
 try {
     $env:MACCLUSTER_ENROLLMENT_TOKEN = $EnrollmentToken
-    & uv @argsList
+    $venvExe = Join-Path $RepoRoot ".venv\Scripts\maccluster-worker.exe"
+    if (Test-Path $venvExe) {
+        $workerArgs = $argsList | Select-Object -Skip 2
+        & $venvExe @workerArgs
+    } else {
+        & uv @argsList
+    }
     if ($LASTEXITCODE -ne 0) {
         throw "Worker enrollment failed (exit code $LASTEXITCODE)."
     }
