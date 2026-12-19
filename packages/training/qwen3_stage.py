@@ -121,6 +121,8 @@ class _ChunkedCrossEntropyFn(torch.autograd.Function):
 
 
 class Qwen3RMSNorm(nn.Module):
+    weight: torch.Tensor
+
     def __init__(self, weight_f32: torch.Tensor, eps: float = 1e-6) -> None:
         super().__init__()
         self.register_buffer("weight", weight_f32, persistent=False)
@@ -238,6 +240,10 @@ class Qwen3DecoderBlock(nn.Module):
 
 class Qwen3StageModel(nn.Module):
     """Holds one contiguous slice `[layer_start..layer_end]` of real Qwen3-8B weights + LoRA."""
+
+    embed_raw_u8: torch.Tensor
+    head_raw_u8: torch.Tensor
+    output_norm: Qwen3RMSNorm
 
     def __init__(
         self,

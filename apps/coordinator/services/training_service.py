@@ -253,6 +253,8 @@ class TrainingService:
             return self._to_dict(row, [])
 
     def _to_dict(self, r: TrainingRunRecord, metrics: list[TrainingStageMetricRecord]) -> dict[str, Any]:
+        started_utc = ensure_utc(r.started_at)
+        completed_utc = ensure_utc(r.completed_at)
         return {
             "run_id": r.run_id,
             "title": r.title,
@@ -269,8 +271,8 @@ class TrainingService:
             "summary": dict(r.summary_json or {}),
             "error_message": r.error_message,
             "created_at": (ensure_utc(r.created_at) or datetime.now(UTC)).isoformat(),
-            "started_at": ensure_utc(r.started_at).isoformat() if r.started_at else None,
-            "completed_at": ensure_utc(r.completed_at).isoformat() if r.completed_at else None,
+            "started_at": started_utc.isoformat() if started_utc is not None else None,
+            "completed_at": completed_utc.isoformat() if completed_utc is not None else None,
             "stage_metrics": [
                 {
                     "step": m.step,
