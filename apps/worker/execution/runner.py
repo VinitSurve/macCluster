@@ -106,6 +106,11 @@ class WorkloadExecutor:
 
             handler = self.registry.require(assignment.task_type)
             validated = handler.validate_parameters(assignment.parameters)
+            inference_backend = (
+                self.ollama_backend
+                if assignment.task_type == "ai_inference" and self.ollama_backend.is_available()
+                else None
+            )
             ctx = ExecutionContext(
                 job_id=assignment.job_id,
                 attempt_id=assignment.attempt_id,
@@ -114,7 +119,7 @@ class WorkloadExecutor:
                 cancellation=flag,
                 get_artifact_path=_get_artifact,
                 save_output_artifact=_save_output,
-                inference_backend=self.ollama_backend if self.ollama_backend.is_available() else None,
+                inference_backend=inference_backend,
             )
             result: dict[str, Any] = handler.execute(ctx)
             for msg in ctx.logs:
