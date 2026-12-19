@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Install MacCluster AI worker dependencies on Windows 10 or Windows 11.
 .DESCRIPTION

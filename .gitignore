@@ -41,9 +41,9 @@ data/
 *.sqlite
 *.sqlite3
 *.log
-logs/
-spool/
-cache/
+/logs/
+/spool/
+/cache/
 
 # Model binaries & large datasets
 *.gguf
