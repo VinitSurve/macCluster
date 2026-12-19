@@ -1,8 +1,8 @@
 # Project Status — MacCluster AI
 
-**Last Updated:** 2026-12-19 (Post live 3-node Chrome Remote Desktop acceptance testing)
+**Last Updated:** 2026-12-19 (Post live 3-node Qwen3-8B pipeline-parallel QLoRA training)
 **Repository:** `https://github.com/VinitSurve/macCluster`
-**Overall Completion:** 97% (All 3 actual computers enrolled over verified LAN TLS, 101/101 jobs completed, 0 failed, CI green across Ubuntu/macOS/Windows/Dashboard; Test 7 multi-host AI awaits optional Ollama install on Windows nodes)
+**Overall Completion:** 98% (Core 3-node cluster + **genuine 3-node Qwen3-8B pipeline-parallel QLoRA training** verified across Mac M5 + Windows 10 + Windows 11 with matching loss & `LoRA_B` norms, `-49.9%` peak Mac Metal memory, `-53.4%` Mac compute, CI green)
 
 Status legend: `Not started` | `In progress` | `Implemented` | `Tested locally` | `Tested across nodes` | `Verified` | `Blocked`
 
@@ -19,7 +19,8 @@ Status legend: `Not started` | `In progress` | `Implemented` | `Tested locally` 
 | 8 | Dashboard | Tested locally | `tsc` + `vite build` + HTTP 200 / pass / 0 | `81f65d4` | Served directly from coordinator `/` |
 | 9 | Reliability & security | Verified | Win10 stop/offline/reconnect + restart / pass / 0 | `7afcb27` | Rate limiter (`429`), strict TLS, single-use tokens `1/1` consumed |
 | 10 | Performance & acceptance testing | Verified (9/10 full, T7 partial) | 25 pytest + 101 live jobs / pass / 0 | `7afcb27` | `1.61×` real 3-node burst speedup (`256×2`); see reports |
-| 11 | Final delivery | Verified | CI green, docs updated | HEAD | Pushed to `origin/main` |
+| 11 | Final delivery | Verified | CI green, docs updated | `6e5b4b3` | Complete cluster + training docs pushed to `origin/main` |
+| 12 | Distributed Qwen3-8B QLoRA training | Verified | 4/4 math tests + Bench A (`trn_89236d107f`) + Bench B (`trn_a582823d5c`) | HEAD | Real 3-node pipeline Win10 (`0..11`) → Win11 (`12..23`) → Mac M5 (`24..35+head`); `-49.9%` peak Mac MPS RAM, `0.00001` Stage 0 `LoRA_B` parity, honest `0.136×` wall-clock |
 
 ## Honest Open Items
 
