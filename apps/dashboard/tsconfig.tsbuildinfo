@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/ui.tsx","./src/lib/api.ts","./src/pages/aistudio.tsx","./src/pages/artifacts.tsx","./src/pages/jobs.tsx","./src/pages/monitoring.tsx","./src/pages/nodes.tsx","./src/pages/overview.tsx","./src/pages/scheduler.tsx","./src/pages/settings.tsx"],"version":"5.9.3"}
