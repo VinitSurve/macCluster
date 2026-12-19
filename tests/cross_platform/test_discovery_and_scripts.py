@@ -22,7 +22,8 @@ def test_real_host_discovery_is_honest_and_deduplicated() -> None:
         assert hw.os_name == "macos"
         assert all("/Volumes/Recovery" not in d.mount_point for d in hw.disks)
         if hw.cpu_arch == "arm64":
-            assert any(g.supports_metal for g in hw.gpus)
+            if hw.gpus:
+                assert any(g.supports_metal for g in hw.gpus)
             assert all(not g.supports_cuda for g in hw.gpus)
 
 

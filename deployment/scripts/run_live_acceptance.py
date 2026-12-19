@@ -8,9 +8,11 @@ Never fabricates results for unreachable remote nodes.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
+import secrets
 import signal
 import subprocess
 import sys
@@ -23,7 +25,7 @@ import httpx
 
 PORT = 18781
 BASE_URL = f"http://127.0.0.1:{PORT}"
-ADMIN_TOKEN = "mca_live_acceptance_token_998877665544"
+ADMIN_TOKEN = f"mca_{secrets.token_urlsafe(24)}"
 HEADERS = {"Authorization": f"Bearer {ADMIN_TOKEN}"}
 
 
@@ -33,12 +35,10 @@ def _wait_ready(proc: subprocess.Popen[str] | None = None, timeout: float = 15.0
         if proc is not None and proc.poll() is not None:
             out = proc.stdout.read() if proc.stdout else ""
             raise RuntimeError(f"Coordinator exited early (code={proc.returncode}):\n{out}")
-        try:
+        with contextlib.suppress(httpx.HTTPError):
             r = httpx.get(f"{BASE_URL}/api/v1/health", timeout=1.5)
             if r.status_code == 200:
                 return
-        except Exception:
-            pass
         time.sleep(0.25)
     raise RuntimeError("Coordinator did not become healthy in time")
 
