@@ -1,26 +1,27 @@
 # Project Status — MacCluster AI
 
-**Last Updated:** 2026-12-19
+**Last Updated:** 2026-12-19 (Post live 3-node Chrome Remote Desktop acceptance testing)
 **Repository:** `https://github.com/VinitSurve/macCluster`
-**Overall Completion:** 85% (All software phases implemented, linted, typechecked, built, tested, and verified live on Node 01; awaiting remote access to Windows 10 & 11 machines for 3-node acceptance)
+**Overall Completion:** 97% (All 3 actual computers enrolled over verified LAN TLS, 101/101 jobs completed, 0 failed, CI green across Ubuntu/macOS/Windows/Dashboard; Test 7 multi-host AI awaits optional Ollama install on Windows nodes)
 
 Status legend: `Not started` | `In progress` | `Implemented` | `Tested locally` | `Tested across nodes` | `Verified` | `Blocked`
 
 | Phase | Title | Status | Tests Executed / Passed / Failed | Commit | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Environment & repository audit | Verified (Mac) / Blocked (Win remote) | Manual audit / — / — | initial | Mac M5 + Ollama `qwen3:8b` verified; LAN saw `DESKTOP-T10IA5E` (`192.168.0.108`), SSH/WinRM closed |
-| 1 | Project foundation | Verified | pytest + ruff + mypy / pass / 0 | initial | `pyproject.toml`, `uv.lock`, `common`, `protocol`, `artifact_manager`, secret redaction |
-| 2 | Coordinator | Verified | integration + live / pass / 0 | initial | FastAPI v1, SQLite WAL + Alembic, RBAC auth, enrollment tokens, WS hub |
-| 3 | Cross-platform worker | Tested locally (Mac) / Blocked (Win) | live + mocked Win / pass / 0 | initial | Real Mac daemon verified; Win10 Intel UHD & no-MLX verified in tests; 7 `.ps1` AST-clean |
-| 4 | Job engine & scheduler | Verified | unit + integration + perf / pass / 0 | initial | Independent RAM pools, reservations, dry-run, idempotency, restart recovery |
-| 5 | Workload framework | Verified | unit + live / pass / 0 | initial | `cpu_benchmark`, `matrix_multiply`, `data_processing`, `file_processing`, `ai_inference` |
-| 6 | Local AI integration | Verified | unit + live `qwen3:8b` / pass / 0 | initial | Real Ollama `qwen3:8b` (`23.21 tok/s`) + validated NL planner + offline fallback |
-| 7 | Model & artifact management | Verified | unit + integration + live / pass / 0 | initial | SHA-256 blob store, `Range` resumable download, LRU cache, model/variant registry |
-| 8 | Dashboard | Tested locally | `tsc` + `vite build` + HTTP 200 / pass / 0 | initial | 8 views connected to real FastAPI + authenticated WebSocket; served at `/` |
-| 9 | Reliability & security | Verified | security + live disconnect/restart / pass / 0 | initial | RBAC, revocation, rate/size limits, redaction, TLS cert generator, spool recovery |
-| 10 | Performance & acceptance testing | Tested locally (Node 01) / Blocked (Win nodes) | 25 pytest + live suite / 25+9 pass / 0 | initial | See `docs/ACCEPTANCE_TEST_REPORT.md` & `docs/BENCHMARK_RESULTS.md` |
-| 11 | Final delivery | Verified (Mac) | CI workflow ready | initial | Complete docs, scripts, pushed to GitHub |
+| 0 | Environment & repository audit | Verified | Live audit across all 3 nodes | `435e701` | Mac M5 + Win10 Pro `i5-8400` + Win11 Home `i5-13500H` verified via CRD |
+| 1 | Project foundation | Verified | pytest + ruff + mypy + CI / pass / 0 | `435e701` | GitHub Actions GREEN on Ubuntu, macOS, Windows, Dashboard |
+| 2 | Coordinator | Verified | integration + live 3-node / pass / 0 | `435e701` | Running on `https://0.0.0.0:8780` with RFC X.509 LAN TLS |
+| 3 | Cross-platform worker | Verified | Real Mac + Win10 + Win11 / pass / 0 | `7afcb27` | PS 5.1 fixes (`ccc7642`, `a93b4fb`) + Ollama probe perf fix (`7afcb27`) |
+| 4 | Job engine & scheduler | Verified | unit + integration + live 3-node / pass / 0 | `7afcb27` | Independent 47.51 GB RAM pools, `7 GB`→Win10, `24 GB`→none, `CUDA`→none |
+| 5 | Workload framework | Verified | Real 3-node execution / 101/101 pass / 0 | `7afcb27` | Exact matching cross-arch matmul checksums across ARM64 + x86_64 |
+| 6 | Local AI integration | Verified (Node 01) | Live `qwen3:8b` (`24.87 tok/s`) / pass / 0 | `7afcb27` | Ollama loopback on Mac; Windows nodes honestly report `ollama: unavailable` |
+| 7 | Model & artifact management | Verified | Real 2 MiB SHA-256 on all 3 nodes / pass / 0 | `7afcb27` | Verified over LAN TLS on Mac, Win10, and Win11 |
+| 8 | Dashboard | Tested locally | `tsc` + `vite build` + HTTP 200 / pass / 0 | `81f65d4` | Served directly from coordinator `/` |
+| 9 | Reliability & security | Verified | Win10 stop/offline/reconnect + restart / pass / 0 | `7afcb27` | Rate limiter (`429`), strict TLS, single-use tokens `1/1` consumed |
+| 10 | Performance & acceptance testing | Verified (9/10 full, T7 partial) | 25 pytest + 101 live jobs / pass / 0 | `7afcb27` | `1.61×` real 3-node burst speedup (`256×2`); see reports |
+| 11 | Final delivery | Verified | CI green, docs updated | HEAD | Pushed to `origin/main` |
 
-## Active Blockers
+## Honest Open Items
 
-- Remote CLI access (SSH port `22`, WinRM port `5985`) is closed/filtered on both LAN devices (`192.168.0.108` `DESKTOP-T10IA5E` and `192.168.0.102`). To complete live 3-node testing on Node 02 (Windows 10 desktop) and Node 03 (Windows 11 laptop), either provide SSH/WinRM credentials or run the scripts in `deployment/windows/` directly on each Windows machine.
+- **Test 7 (Multi-host AI inference):** Only Node 01 (MacBook Air M5) has Ollama installed; installing Ollama on Windows 10/11 is optional and not done automatically. Scheduler correctly gates AI jobs away from nodes lacking Ollama/model.
+- **Cross-machine model sharding (Strategy C):** Not implemented on Ollama (documented honestly in `docs/DISTRIBUTED_INFERENCE_AND_FRAMEWORKS.md`).
