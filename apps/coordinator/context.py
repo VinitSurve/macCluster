@@ -20,6 +20,7 @@ from .services.ollama_service import (
     OllamaProvider,
 )
 from .services.settings_service import SettingsService
+from .services.training_service import TrainingService
 from .services.ws_hub import WebSocketHub
 
 
@@ -37,6 +38,7 @@ class CoordinatorContext:
     ws_hub: WebSocketHub
     ai_provider: ModelProvider
     ai_assistant: AiAssistantService
+    training: TrainingService
 
     @classmethod
     def build(
@@ -70,6 +72,7 @@ class CoordinatorContext:
         else:
             provider = ai_provider
         ai_assistant = AiAssistantService(provider, s.default_model)
+        training = TrainingService(db, audit)
 
         return cls(
             config=config,
@@ -84,6 +87,7 @@ class CoordinatorContext:
             ws_hub=ws_hub,
             ai_provider=provider,
             ai_assistant=ai_assistant,
+            training=training,
         )
 
     def refresh_ai_provider(self) -> None:

@@ -212,3 +212,46 @@ class SettingsKV(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value_json: Mapped[Any] = mapped_column(JSON, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class TrainingRunRecord(Base):
+    __tablename__ = "training_runs"
+
+    run_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    mode: Mapped[str] = mapped_column(String(32), nullable=False, default="pipeline_parallel")
+    model_name: Mapped[str] = mapped_column(String(128), nullable=False, default="qwen3:8b")
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="queued", index=True)
+    dataset_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    config_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    current_step: Mapped[int] = mapped_column(Integer, default=0)
+    total_steps: Mapped[int] = mapped_column(Integer, default=1)
+    train_losses: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    val_losses: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    checkpoint_hashes: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
+    summary_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TrainingStageMetricRecord(Base):
+    __tablename__ = "training_stage_metrics"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("training_runs.run_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    step: Mapped[int] = mapped_column(Integer, nullable=False)
+    stage_idx: Mapped[int] = mapped_column(Integer, nullable=False)
+    node_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    direction: Mapped[str] = mapped_column(String(8), nullable=False)  # fwd | bwd | val
+    compute_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    comm_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    bytes_sent: Mapped[int] = mapped_column(Integer, default=0)
+    bytes_recv: Mapped[int] = mapped_column(Integer, default=0)
+    rss_mb: Mapped[float] = mapped_column(Float, default=0.0)
+    cpu_percent: Mapped[float] = mapped_column(Float, default=0.0)
+    thermal_pressure: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

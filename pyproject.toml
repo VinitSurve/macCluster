@@ -24,6 +24,11 @@ dependencies = [
 tls = [
     "cryptography>=44.0.0",
 ]
+train = [
+    "gguf>=0.10.0",
+    "numpy>=2.0.0",
+    "torch>=2.5.0",
+]
 
 [dependency-groups]
 dev = [
@@ -42,6 +47,7 @@ maccluster-worker = "maccluster_worker.agent.cli:main"
 "maccluster_common" = "packages/common"
 "maccluster_protocol" = "packages/protocol"
 "maccluster_artifacts" = "packages/artifact_manager"
+"maccluster_training" = "packages/training"
 "maccluster_workloads" = "workloads"
 "maccluster_workloads.benchmark" = "workloads/benchmark"
 "maccluster_workloads.matrix" = "workloads/matrix"
@@ -66,6 +72,7 @@ packages = [
     "maccluster_common",
     "maccluster_protocol",
     "maccluster_artifacts",
+    "maccluster_training",
     "maccluster_workloads",
     "maccluster_workloads.benchmark",
     "maccluster_workloads.matrix",

@@ -17,7 +17,7 @@ from maccluster_protocol import ErrorCode, ErrorResponse, NodeStatus
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-from .api import artifacts, cluster, health, inference, jobs, models, nodes, scheduler, ws
+from .api import artifacts, cluster, health, inference, jobs, models, nodes, scheduler, training, ws
 from .context import CoordinatorContext
 from .core.config import CoordinatorConfig
 from .core.security import SlidingWindowRateLimiter, bootstrap_admin_credential
@@ -194,6 +194,7 @@ def create_app(
     app.include_router(artifacts.router, prefix=API_PREFIX)
     app.include_router(models.router, prefix=API_PREFIX)
     app.include_router(inference.router, prefix=API_PREFIX)
+    app.include_router(training.router, prefix=API_PREFIX)
     app.include_router(ws.router)
 
     # Serve built React dashboard (SPA) if present

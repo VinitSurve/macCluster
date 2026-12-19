@@ -25,6 +25,7 @@ import { NodesPage } from './pages/Nodes';
 import { OverviewPage } from './pages/Overview';
 import { SchedulerPage } from './pages/Scheduler';
 import { SettingsPage } from './pages/Settings';
+import { TrainingPage } from './pages/Training';
 
 const NAV = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -32,6 +33,7 @@ const NAV = [
   { id: 'jobs', label: 'Jobs', icon: PlaySquare },
   { id: 'scheduler', label: 'Scheduler', icon: Compass },
   { id: 'ai', label: 'AI Studio', icon: Bot },
+  { id: 'training', label: 'Training', icon: Cpu },
   { id: 'artifacts', label: 'Models & Artifacts', icon: Database },
   { id: 'monitoring', label: 'Monitoring', icon: Activity },
   { id: 'settings', label: 'Settings', icon: Settings },
@@ -203,6 +205,7 @@ export function App() {
           {activeTab === 'jobs' && <JobsPage />}
           {activeTab === 'scheduler' && <SchedulerPage />}
           {activeTab === 'ai' && <AiStudioPage />}
+          {activeTab === 'training' && <TrainingPage />}
           {activeTab === 'artifacts' && <ArtifactsPage />}
           {activeTab === 'monitoring' && <MonitoringPage />}
           {activeTab === 'settings' && <SettingsPage />}
