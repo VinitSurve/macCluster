@@ -209,7 +209,15 @@ class _QuantizedLoRAFn(torch.autograd.Function):
 
 
 class QuantizedLoRALinear(nn.Module):
-    """Stores base weights packed in GGML bytes; trains FP32 LoRA A/B adapters with exact autograd."""
+    """Stores base weights packed in GGML bytes (or optionally cached unpacked for small stages).
+
+    Trains FP32 LoRA A/B adapters with exact autograd. Setting `cache_dequant=True` trades
+    memory (e.g. ~0.76 GB/layer in FP32) to eliminate repeated Q4_K/Q6_K dequantization on CPUs,
+    which profiling showed accounted for 82-88% of Windows step compute.
+    """
+
+    cached_weight: torch.Tensor | None
+    raw_u8: torch.Tensor | None
 
     def __init__(
         self,
@@ -219,14 +227,24 @@ class QuantizedLoRALinear(nn.Module):
         out_features: int,
         lora_rank: int = 0,
         lora_alpha: float = 16.0,
+        cache_dequant: bool = False,
+        cache_dtype: torch.dtype = torch.float32,
     ) -> None:
         super().__init__()
-        self.register_buffer("raw_u8", raw_u8, persistent=False)
         self.ggml_type = ggml_type
         self.in_features = in_features
         self.out_features = out_features
         self.lora_rank = lora_rank
         self.scale = (lora_alpha / lora_rank) if lora_rank > 0 else 0.0
+        self.cache_dequant = cache_dequant
+        if cache_dequant:
+            w = dequantize_tensor(raw_u8, ggml_type, out_features, in_features, cache_dtype)
+            self.register_buffer("cached_weight", w, persistent=False)
+            self.register_buffer("raw_u8", None, persistent=False)
+        else:
+            self.register_buffer("raw_u8", raw_u8, persistent=False)
+            self.register_buffer("cached_weight", None, persistent=False)
+
         if lora_rank > 0:
             self.lora_a: nn.Parameter | None = nn.Parameter(
                 torch.empty(lora_rank, in_features, dtype=torch.float32)
@@ -240,6 +258,13 @@ class QuantizedLoRALinear(nn.Module):
             self.lora_b = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.cached_weight is not None:
+            w = self.cached_weight if self.cached_weight.dtype == x.dtype else self.cached_weight.to(x.dtype)
+            out = F.linear(x, w)
+            if self.lora_a is not None and self.lora_b is not None:
+                xa = F.linear(x, self.lora_a.to(x.dtype))
+                out = out + F.linear(xa, self.lora_b.to(x.dtype)) * self.scale
+            return out
         return _QuantizedLoRAFn.apply(
             x,
             self.lora_a,

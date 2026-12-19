@@ -168,6 +168,8 @@ class Qwen3DecoderBlock(nn.Module):
         lora_rank: int,
         lora_alpha: float,
         lora_targets: frozenset[str],
+        cache_dequant: bool = False,
+        cache_dtype: torch.dtype = torch.float32,
     ) -> None:
         super().__init__()
         self.layer_idx = layer_idx
@@ -194,6 +196,8 @@ class Qwen3DecoderBlock(nn.Module):
                 out_features=out_f,
                 lora_rank=rank,
                 lora_alpha=lora_alpha,
+                cache_dequant=cache_dequant,
+                cache_dtype=cache_dtype,
             )
 
         self.attn_norm = _norm("attn_norm.weight")
@@ -254,6 +258,7 @@ class Qwen3StageModel(nn.Module):
         lora_targets: tuple[str, ...] = ("q_proj", "v_proj"),
         compute_dtype: torch.dtype = torch.float32,
         device: torch.device | str = "cpu",
+        cache_dequant: bool = False,
     ) -> None:
         super().__init__()
         self.cfg = config
@@ -275,7 +280,16 @@ class Qwen3StageModel(nn.Module):
 
         self.blocks = nn.ModuleList(
             [
-                Qwen3DecoderBlock(i, tensors, config, lora_rank, lora_alpha, targets)
+                Qwen3DecoderBlock(
+                    i,
+                    tensors,
+                    config,
+                    lora_rank,
+                    lora_alpha,
+                    targets,
+                    cache_dequant=cache_dequant,
+                    cache_dtype=compute_dtype,
+                )
                 for i in range(self.layer_start, self.layer_end + 1)
             ]
         )
@@ -296,22 +310,59 @@ class Qwen3StageModel(nn.Module):
     @classmethod
     def from_shard(
         cls,
-        shard_path: Path,
+        shard_path: Path | list[Path],
         lora_rank: int = 8,
         lora_alpha: float = 16.0,
         lora_targets: tuple[str, ...] = ("q_proj", "v_proj"),
         compute_dtype: torch.dtype = torch.float32,
         device: torch.device | str = "cpu",
+        cache_dequant: bool = False,
+        layer_start: int | None = None,
+        layer_end: int | None = None,
+        include_embed: bool | None = None,
+        include_head: bool | None = None,
     ) -> Qwen3StageModel:
-        cfg, tensors = load_stage_shard(shard_path)
+        paths = [shard_path] if isinstance(shard_path, Path) else shard_path
+        merged_tensors: dict[str, tuple[bytes, dict[str, Any]]] = {}
+        base_cfg: dict[str, Any] = {}
+        for p in paths:
+            c, t = load_stage_shard(p)
+            if not base_cfg:
+                base_cfg = dict(c)
+            merged_tensors.update(t)
+        ls = int(base_cfg["layer_start"]) if layer_start is None else layer_start
+        le = int(base_cfg["layer_end"]) if layer_end is None else layer_end
+        base_cfg["layer_start"] = ls
+        base_cfg["layer_end"] = le
+        if include_embed is not None:
+            base_cfg["include_embed"] = include_embed
+        else:
+            base_cfg["include_embed"] = "token_embd.weight" in merged_tensors and ls == 0
+        if include_head is not None:
+            base_cfg["include_head"] = include_head
+        else:
+            base_cfg["include_head"] = "output.weight" in merged_tensors and le == int(base_cfg["block_count"]) - 1
+
+        # Filter down to only needed tensors before allocating PyTorch buffers (saves RAM!)
+        needed_prefixes = tuple(f"blk.{i}." for i in range(ls, le + 1))
+        filtered: dict[str, tuple[bytes, dict[str, Any]]] = {}
+        for k, v in merged_tensors.items():
+            if (
+                k.startswith(needed_prefixes)
+                or (base_cfg["include_embed"] and k == "token_embd.weight")
+                or (base_cfg["include_head"] and k in ("output_norm.weight", "output.weight"))
+            ):
+                filtered[k] = v
+        merged_tensors.clear()
         return cls(
-            config=cfg,
-            tensors=tensors,
+            config=base_cfg,
+            tensors=filtered,
             lora_rank=lora_rank,
             lora_alpha=lora_alpha,
             lora_targets=lora_targets,
             compute_dtype=compute_dtype,
             device=device,
+            cache_dequant=cache_dequant,
         )
 
     def embed_tokens(self, input_ids: torch.Tensor) -> torch.Tensor:
