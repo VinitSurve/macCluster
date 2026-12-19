@@ -1,0 +1,114 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maccluster"
+version = "0.1.0"
+description = "Cross-platform heterogeneous distributed AI computing platform"
+readme = "README.md"
+requires-python = ">=3.13.18"
+dependencies = [
+    "alembic>=1.14.0",
+    "fastapi>=0.168.3",
+    "httpx>=0.29.0",
+    "psutil>=7.2.2",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.0.0",
+    "python-multipart>=0.0.20",
+    "sqlalchemy>=2.0.36",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.optional-dependencies]
+tls = [
+    "cryptography>=44.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "cryptography>=44.0.0",
+    "mypy>=1.15.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.9.0",
+]
+
+[project.scripts]
+maccluster-coordinator = "maccluster_coordinator.cli:main"
+maccluster-worker = "maccluster_worker.agent.cli:main"
+
+[tool.setuptools.package-dir]
+"maccluster_common" = "packages/common"
+"maccluster_protocol" = "packages/protocol"
+"maccluster_artifacts" = "packages/artifact_manager"
+"maccluster_workloads" = "workloads"
+"maccluster_workloads.benchmark" = "workloads/benchmark"
+"maccluster_workloads.matrix" = "workloads/matrix"
+"maccluster_workloads.data_processing" = "workloads/data_processing"
+"maccluster_workloads.file_processing" = "workloads/file_processing"
+"maccluster_workloads.inference" = "workloads/inference"
+"maccluster_coordinator" = "apps/coordinator"
+"maccluster_coordinator.api" = "apps/coordinator/api"
+"maccluster_coordinator.core" = "apps/coordinator/core"
+"maccluster_coordinator.database" = "apps/coordinator/database"
+"maccluster_coordinator.scheduler" = "apps/coordinator/scheduler"
+"maccluster_coordinator.services" = "apps/coordinator/services"
+"maccluster_worker" = "apps/worker"
+"maccluster_worker.agent" = "apps/worker/agent"
+"maccluster_worker.backends" = "apps/worker/backends"
+"maccluster_worker.cache" = "apps/worker/cache"
+"maccluster_worker.discovery" = "apps/worker/discovery"
+"maccluster_worker.execution" = "apps/worker/execution"
+
+[tool.setuptools]
+packages = [
+    "maccluster_common",
+    "maccluster_protocol",
+    "maccluster_artifacts",
+    "maccluster_workloads",
+    "maccluster_workloads.benchmark",
+    "maccluster_workloads.matrix",
+    "maccluster_workloads.data_processing",
+    "maccluster_workloads.file_processing",
+    "maccluster_workloads.inference",
+    "maccluster_coordinator",
+    "maccluster_coordinator.api",
+    "maccluster_coordinator.core",
+    "maccluster_coordinator.database",
+    "maccluster_coordinator.scheduler",
+    "maccluster_coordinator.services",
+    "maccluster_worker",
+    "maccluster_worker.agent",
+    "maccluster_worker.backends",
+    "maccluster_worker.cache",
+    "maccluster_worker.discovery",
+    "maccluster_worker.execution",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+exclude = [".venv", "apps/dashboard/node_modules", "apps/dashboard/dist", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "S", "RUF"]
+ignore = ["S101", "S311", "B008", "RUF012", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S107", "S108", "S110"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q --tb=short"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = false
+warn_unused_configs = true
+ignore_missing_imports = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+exclude = ["apps/dashboard", ".venv", "build", "apps/coordinator/database/alembic"]

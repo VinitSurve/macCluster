@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node / Dashboard
+apps/dashboard/node_modules/
+apps/dashboard/dist/
+apps/dashboard/.vite/
+npm-debug.log*
+
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.token
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+certs/
+secrets/
+
+# Local runtime state, databases, artifacts, logs
+.maccluster/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+logs/
+spool/
+cache/
+
+# Model binaries & large datasets
+*.gguf
+*.safetensors
+*.bin
+*.onnx
+*.pt
+*.pth
+models/
+datasets/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
